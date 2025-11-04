@@ -180,7 +180,7 @@ public class SecurityConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/api/**") // Allow all API routes
-                        .allowedOrigins("http://localhost:5173") // Your Vite frontend URL
+                        .allowedOrigins("https://marketplace-frontend-red.vercel.app") // Your Vite frontend URL
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);
