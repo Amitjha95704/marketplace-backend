@@ -30,4 +30,19 @@ public class ProjectController {
                 .orElseThrow(() -> new RuntimeException("Project not found"));
         return ResponseEntity.ok(project);
     }
+    
+    /**
+     * GET /api/projects/search?query=abc
+     * Searches for projects based on a query string.
+     * Checks title, description, and required tools.
+     */
+    @GetMapping("/search")
+    public ResponseEntity<List<Project>> searchProjects(@RequestParam("query") String query) {
+        if (query == null || query.trim().isEmpty()) {
+            // If search query is empty, return all projects
+            return getAllProjects();
+        }
+        List<Project> projects = projectRepository.searchProjects(query);
+        return ResponseEntity.ok(projects);
+    }
 }

@@ -8,7 +8,7 @@
 //import org.springframework.beans.factory.annotation.Autowired;
 //import org.springframework.context.annotation.Bean;
 //import org.springframework.context.annotation.Configuration;
-//import org.springframework.http.HttpMethod; // Make sure this is imported
+//import org.springframework.http.HttpMethod; 
 //import org.springframework.security.authentication.AuthenticationManager;
 //import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 //import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -62,6 +62,8 @@
 //                .authorizeHttpRequests(auth ->
 //                        auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // Allow all OPTIONS requests
 //                                .requestMatchers("/api/auth/**").permitAll() 
+//                                .requestMatchers("/api/public/**").authenticated() // For viewing public profiles
+//                                .requestMatchers("/api/admin/**").hasRole("ADMIN") // <-- Admin only routes
 //                                .requestMatchers("/api/projects/all").authenticated()
 //                                .requestMatchers("/api/org/**").hasRole("ORGANIZATION") 
 //                                .requestMatchers("/api/dev/**").hasRole("DEVELOPER") 
@@ -84,7 +86,7 @@
 //            @Override
 //            public void addCorsMappings(CorsRegistry registry) {
 //                registry.addMapping("/api/**") // Allow all API routes
-//                        .allowedOrigins("http://localhost:5173") // Your Vite frontend URL
+//                        .allowedOrigins("http://localhost:5173") // Your Vite frontend URL (Update for production)
 //                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
 //                        .allowedHeaders("*")
 //                        .allowCredentials(true);
@@ -92,8 +94,6 @@
 //        };
 //    }
 //}
-//
-
 
 package com.project.marketplace.config;
 
@@ -103,7 +103,7 @@ import com.project.marketplace.security.services.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod; // Make sure this is imported
+import org.springframework.http.HttpMethod; 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -149,38 +149,73 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+//    @Bean
+//    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+//        http.csrf(csrf -> csrf.disable())
+//                .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+//                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+//                .authorizeHttpRequests(auth ->
+//                        auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // Allow all OPTIONS requests
+//                                .requestMatchers("/api/auth/**").permitAll() 
+//                                // --- FIX IS HERE ---
+//                                // Public APIs (Verify Certificate, View Public Profile) sabke liye khuli honi chahiye
+//                                .requestMatchers("/api/public/**").permitAll() 
+//                                // -------------------
+//                                .requestMatchers("/api/admin/**").hasRole("ADMIN") 
+//                                .requestMatchers("/api/projects/all").authenticated()
+//                                .requestMatchers("/api/org/**").hasRole("ORGANIZATION") 
+//                                .requestMatchers("/api/dev/**").hasRole("DEVELOPER") 
+//                                .requestMatchers("/api/files/**").authenticated() 
+//                                .requestMatchers("/api/notifications/**").authenticated()
+//                                .anyRequest().authenticated() 
+//                );
+//
+//        http.authenticationProvider(authenticationProvider());
+//        
+//        // Use the injected authTokenFilter
+//        http.addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class);
+//        
+//        return http.build();
+//    }
+
+    
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
-                .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth ->
-                        auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // Allow all OPTIONS requests
-                                .requestMatchers("/api/auth/**").permitAll() 
-                                .requestMatchers("/api/public/**").authenticated() // <-- NAYA RULE (Public Profiles ke liye)
-                                .requestMatchers("/api/projects/all").authenticated()
-                                .requestMatchers("/api/org/**").hasRole("ORGANIZATION") 
-                                .requestMatchers("/api/dev/**").hasRole("DEVELOPER") 
-                                .requestMatchers("/api/files/**").authenticated() 
-                                .requestMatchers("/api/notifications/**").authenticated()
-                                .anyRequest().authenticated() 
-                );
+            .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth ->
+                auth
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers("/api/auth/**").permitAll()
+                    .requestMatchers("/api/public/**").permitAll()
+
+                    // ✅ ADD THIS LINE
+                    .requestMatchers("/api/institution/**").hasRole("INSTITUTION")
+
+                    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                    .requestMatchers("/api/org/**").hasRole("ORGANIZATION")
+                    .requestMatchers("/api/dev/**").hasRole("DEVELOPER")
+                    .requestMatchers("/api/files/**").authenticated()
+                    .requestMatchers("/api/notifications/**").authenticated()
+                    .anyRequest().authenticated()
+            );
 
         http.authenticationProvider(authenticationProvider());
-        
-        // Use the injected authTokenFilter
         http.addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class);
-        
+
         return http.build();
     }
 
+    
+    
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/api/**") // Allow all API routes
-                        .allowedOrigins("https://marketplace-frontend-red.vercel.app") // Your Vite frontend URL
+                        .allowedOrigins("http://localhost:5173") // Your Vite frontend URL (Update for production)
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);
@@ -188,5 +223,3 @@ public class SecurityConfig {
         };
     }
 }
-
-

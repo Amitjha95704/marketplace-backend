@@ -19,15 +19,19 @@ public class Organization {
     private String companyName;
 
     private String website; // Optional
+    
+    private String description;
 
     @OneToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     @JsonIgnore
     private User user;
 
-    public Organization(String companyName, String website, User user) {
+    public Organization(String companyName, String website, String description, User user) {
         this.companyName = companyName;
         this.website = website;
+        this.description = description;
         this.user = user;
     }
+
 }

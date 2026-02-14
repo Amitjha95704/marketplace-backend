@@ -15,5 +15,11 @@ public class DeveloperProfileUpdateDto {
 
     @NotBlank(message = "Skills cannot be blank")
     private String skills;
+    private String description;
+    
+    private String portfolioUrl;
+    private String githubUrl;
+    private String linkedinUrl;
+    private String experienceLevel;
 }
 
